@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { gensOfTicket, type Ticket } from '../data/tickets';
 import { navigate } from '../lib/router';
+import { TicketModels } from './ModelLauncher';
 import { Formula, RichText } from './RichText';
 
 /** Содержимое билета: теория, формулы в рамке, доказательство, знать/уметь, вопросы, задачи. */
@@ -19,6 +20,7 @@ export function TicketView({ t, compact = false }: { t: Ticket; compact?: boolea
           </div>
         ))}
       </div>
+      <TicketModels tickets={[t.n]} />
       {t.proof && (
         <div className="proof">
           <button type="button" className={`side-toggle ${proof ? 'open' : ''}`} aria-expanded={proof} onClick={() => setProof((v) => !v)}>

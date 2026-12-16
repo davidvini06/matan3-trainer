@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../src/App';
 import { GENERATORS } from '../src/gen';
 import { navigate } from '../src/lib/router';
+import { MODELS } from '../src/three/registry';
 import { AppStateProvider } from '../src/state/AppStateContext';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -124,6 +125,24 @@ describe('экраны', () => {
     click('Сдать работу');
     click('✓ Да');
     expect(el.textContent).toContain('Конспект билета');
+  });
+
+  for (const m of MODELS) {
+    it(`3D-модель ${m.id}`, async () => {
+      await open(`#model/${m.id}`);
+      expect(el.querySelector('.sim')).not.toBeNull();
+      expect(el.querySelector('.katex-error')).toBeNull();
+    });
+  }
+
+  it('3D-модели запускаются из теории раздела и из билета', async () => {
+    await open('#sec/D/theory');
+    expect(el.querySelectorAll('.model-launch').length).toBeGreaterThanOrEqual(3);
+    act(() => (el.querySelector('.model-launch') as HTMLButtonElement).click());
+    expect(el.querySelector('.sim')).not.toBeNull();
+    await open('#tickets/6');
+    click('Формула Грина');
+    expect(el.querySelector('.sim')).not.toBeNull();
   });
 
   it('прогресс и смена темы', async () => {

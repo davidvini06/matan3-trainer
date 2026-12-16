@@ -8,6 +8,7 @@ import { MockMode } from './modes/MockMode';
 import { ProgressMode } from './modes/ProgressMode';
 import { SectionMode } from './modes/SectionMode';
 import { TicketsMode } from './modes/TicketsMode';
+import { MODELS } from './three/registry';
 import { useAppState } from './state/AppStateContext';
 
 const EXTRA = [
@@ -77,7 +78,11 @@ export function App() {
         {mode === 'mock' && <MockMode exam={false} arg={route.arg} />}
         {mode === 'exam' && <MockMode exam arg={null} />}
         {mode === 'progress' && <ProgressMode />}
-        {!['home', 'sec', 'tickets', 'cards', 'mock', 'exam', 'progress'].includes(mode) && <HomeMode />}
+        {mode === 'model' && (() => {
+          const m = MODELS.find((x) => x.id === route.arg);
+          return m ? <div className="page"><button type="button" className="btn link-btn" onClick={() => go('tickets', String(m.tickets[0]))}>← к билету {m.tickets[0]}</button><h1>{m.title}</h1>{m.render()}</div> : <HomeMode />;
+        })()}
+        {!['home', 'sec', 'tickets', 'cards', 'mock', 'exam', 'progress', 'model'].includes(mode) && <HomeMode />}
       </main>
     </div>
   );

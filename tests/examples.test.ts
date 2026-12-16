@@ -183,3 +183,16 @@ describe('график Фурье', () => {
     expect(S(1, 3000)).toBeCloseTo(1.5, 2);
   });
 });
+
+describe('числа в 3D-моделях', () => {
+  it('объёмы под поверхностями и вычеты контура', async () => {
+    const { RS_FUNCS, riemann } = await import('../src/three/modelsIntegrals');
+    for (const k of Object.keys(RS_FUNCS) as (keyof typeof RS_FUNCS)[]) expect(riemann(k, 400, 'mid')).toBeCloseTo(RS_FUNCS[k].exact, 4);
+    const { CF } = await import('../src/three/modelsComplex');
+    const { residueNum } = await import('../src/lib/numeric');
+    for (const F of Object.values(CF)) for (const p of F.poles) {
+      const r = residueNum(F.f, p.z, 0.05);
+      expect(r.sub(p.res).abs()).toBeLessThan(1e-6);
+    }
+  });
+});

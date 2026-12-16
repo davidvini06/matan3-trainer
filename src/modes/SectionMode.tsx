@@ -5,6 +5,7 @@ import type { SectionId } from '../lib/types';
 import { Practice } from '../components/Practice';
 import { Formula, RichText } from '../components/RichText';
 import { TicketView } from '../components/TicketView';
+import { TicketModels } from '../components/ModelLauncher';
 import { useAppState } from '../state/AppStateContext';
 import { genMastery, pct, sectionMastery } from '../state/progress';
 import { Bar } from './HomeMode';
@@ -54,6 +55,7 @@ export function SectionMode({ section, arg }: { section: SectionId; arg: string[
 
       {tab === 'theory' && (
         <div className="theory-list">
+          <TicketModels tickets={tickets.map((t) => t.n)} title="3D-модели раздела — покрутите мышью" />
           {tickets.map((t) => (
             <details key={t.n} className="theory-item">
               <summary><span className="ticket-n">№{t.n}</span> <RichText text={t.title} /></summary>
