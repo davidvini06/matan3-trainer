@@ -24,7 +24,7 @@ const RU: [RegExp, string][] = [
 ];
 
 /** Функции; длинные имена раньше коротких (sinh раньше sin). */
-const FUNCS = ['asin', 'acos', 'atan', 'acot', 'sqrt', 'cbrt', 'log10', 'log', 'exp', 'sinh', 'cosh', 'tanh', 'coth',
+const FUNCS = ['atan2', 'asin', 'acos', 'atan', 'acot', 'sqrt', 'cbrt', 'log10', 'log', 'exp', 'sinh', 'cosh', 'tanh', 'coth',
   'tan', 'cot', 'sin', 'cos', 'abs', 'arg', 'conj', 're', 'im', 'factorial'];
 const FUNC_SET = new Set(FUNCS);
 const CONSTS = new Set(['e', 'pi', 'i']);

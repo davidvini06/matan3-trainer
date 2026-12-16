@@ -1,8 +1,11 @@
 import type { Generator, SectionId } from '../lib/types';
 import { SECTION_A } from './A';
 import { B_GREEN_LINKED, SECTION_B } from './B';
+import { SECTION_D } from './D';
+import { SECTION_G } from './G';
+import { SECTION_V } from './V';
 
-export const GENERATORS: Generator[] = [...SECTION_A, ...SECTION_B];
+export const GENERATORS: Generator[] = [...SECTION_A, ...SECTION_B, ...SECTION_V, ...SECTION_G, ...SECTION_D];
 /** Скрытые генераторы (только для пробных КР). */
 export const HIDDEN: Generator[] = [B_GREEN_LINKED];
 

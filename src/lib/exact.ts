@@ -14,65 +14,71 @@ export class NotNice extends Error {
   }
 }
 
-function gcd(a: number, b: number): number {
-  a = Math.abs(a);
-  b = Math.abs(b);
+function gcdB(a: bigint, b: bigint): bigint {
+  if (a < 0n) a = -a;
+  if (b < 0n) b = -b;
   while (b) [a, b] = [b, a % b];
   return a;
 }
 
-const LIMIT = 2 ** 50;
+const LIMIT = 10n ** 60n;
+const toB = (x: number | bigint) => (typeof x === 'bigint' ? x : BigInt(x));
 
+/** Рациональное число на BigInt (факториалы и степени π в рядах быстро растут). */
 export class Q {
-  readonly n: number;
-  readonly d: number;
-  constructor(n: number, d = 1) {
-    if (d === 0) throw new NotNice('division by zero');
-    if (!Number.isInteger(n) || !Number.isInteger(d)) throw new Error(`Q: не целые ${n}/${d}`);
-    if (Math.abs(n) > LIMIT || Math.abs(d) > LIMIT) throw new NotNice('overflow');
-    const g = gcd(n, d) || 1;
-    const s = d < 0 ? -1 : 1;
-    this.n = (s * n) / g || 0;
-    this.d = (s * d) / g;
+  readonly N: bigint;
+  readonly D: bigint;
+  constructor(n: number | bigint, d: number | bigint = 1) {
+    if (typeof n === 'number' && !Number.isInteger(n)) throw new Error(`Q: не целое ${n}`);
+    if (typeof d === 'number' && !Number.isInteger(d)) throw new Error(`Q: не целое ${d}`);
+    let N = toB(n), D = toB(d);
+    if (D === 0n) throw new NotNice('division by zero');
+    if (D < 0n) { N = -N; D = -D; }
+    const g = gcdB(N, D) || 1n;
+    N /= g; D /= g;
+    if (N > LIMIT || -N > LIMIT || D > LIMIT) throw new NotNice('overflow');
+    this.N = N;
+    this.D = D;
   }
+  /** Числитель и знаменатель как обычные числа (для небольших значений). */
+  get n(): number { return Number(this.N); }
+  get d(): number { return Number(this.D); }
   static of(x: number | Q): Q {
     if (x instanceof Q) return x;
     if (Number.isInteger(x)) return new Q(x);
-    // десятичная дробь вроде 0.5 / 1.25
     for (const den of [2, 3, 4, 5, 6, 8, 9, 10, 12, 16, 20, 25, 100, 1000]) {
       const n = Math.round(x * den);
       if (Math.abs(n / den - x) < 1e-12) return new Q(n, den);
     }
     throw new Error(`Q.of: ${x}`);
   }
-  add(o: Q | number): Q { const b = Q.of(o); return new Q(this.n * b.d + b.n * this.d, this.d * b.d); }
-  sub(o: Q | number): Q { const b = Q.of(o); return new Q(this.n * b.d - b.n * this.d, this.d * b.d); }
-  mul(o: Q | number): Q { const b = Q.of(o); return new Q(this.n * b.n, this.d * b.d); }
-  div(o: Q | number): Q { const b = Q.of(o); return new Q(this.n * b.d, this.d * b.n); }
-  neg(): Q { return new Q(-this.n, this.d); }
-  inv(): Q { return new Q(this.d, this.n); }
+  add(o: Q | number): Q { const b = Q.of(o); return new Q(this.N * b.D + b.N * this.D, this.D * b.D); }
+  sub(o: Q | number): Q { const b = Q.of(o); return new Q(this.N * b.D - b.N * this.D, this.D * b.D); }
+  mul(o: Q | number): Q { const b = Q.of(o); return new Q(this.N * b.N, this.D * b.D); }
+  div(o: Q | number): Q { const b = Q.of(o); return new Q(this.N * b.D, this.D * b.N); }
+  neg(): Q { return new Q(-this.N, this.D); }
+  inv(): Q { return new Q(this.D, this.N); }
   pow(k: number): Q {
     let r = new Q(1);
     const b = k < 0 ? this.inv() : this;
     for (let i = 0; i < Math.abs(k); i++) r = r.mul(b);
     return r;
   }
-  isZero(): boolean { return this.n === 0; }
-  isInt(): boolean { return this.d === 1; }
-  eq(o: Q | number): boolean { const b = Q.of(o); return this.n === b.n && this.d === b.d; }
-  sign(): number { return Math.sign(this.n); }
-  abs(): Q { return new Q(Math.abs(this.n), this.d); }
-  value(): number { return this.n / this.d; }
-  /** TeX: -\frac{4}{3}, 5. */
+  isZero(): boolean { return this.N === 0n; }
+  isInt(): boolean { return this.D === 1n; }
+  eq(o: Q | number): boolean { const b = Q.of(o); return this.N === b.N && this.D === b.D; }
+  sign(): number { return this.N > 0n ? 1 : this.N < 0n ? -1 : 0; }
+  abs(): Q { return new Q(this.N < 0n ? -this.N : this.N, this.D); }
+  value(): number { return Number(this.N) / Number(this.D); }
   tex(): string {
-    if (this.d === 1) return String(this.n);
-    return `${this.n < 0 ? '-' : ''}\\frac{${Math.abs(this.n)}}{${this.d}}`;
+    if (this.D === 1n) return this.N.toString();
+    const a = this.N < 0n ? -this.N : this.N;
+    return `${this.N < 0n ? '-' : ''}\\frac{${a}}{${this.D}}`;
   }
-  /** Для mathjs: (-4/3). */
   math(): string {
-    return this.d === 1 ? (this.n < 0 ? `(${this.n})` : String(this.n)) : `(${this.n}/${this.d})`;
+    return this.D === 1n ? (this.N < 0n ? `(${this.N})` : this.N.toString()) : `(${this.N}/${this.D})`;
   }
-  toString(): string { return this.d === 1 ? String(this.n) : `${this.n}/${this.d}`; }
+  toString(): string { return this.D === 1n ? this.N.toString() : `${this.N}/${this.D}`; }
 }
 
 export const q = (n: number, d = 1) => new Q(n, d);
@@ -125,6 +131,13 @@ export class CQ {
 }
 
 /** Разложение на множители: s = k²·m, m бесквадратное. */
+function gcd(a: number, b: number): number {
+  a = Math.abs(a);
+  b = Math.abs(b);
+  while (b) [a, b] = [b, a % b];
+  return a;
+}
+
 export function sqrtSplit(s: number): [number, number] {
   if (!Number.isInteger(s) || s < 0) throw new Error(`sqrt(${s})`);
   if (s === 0) return [0, 1];
@@ -273,8 +286,8 @@ export class Ex {
       if (p.e > 0) num.push(pw('e', p.e));
       if (p.e < 0) den.push(pw('e', -p.e));
       if (p.i) num.push('i');
-      const nn = a.n === 1 && num.length ? num.join('') : `${a.n}${num.join('')}`;
-      const dd = (a.d === 1 ? '' : String(a.d)) + den.join('');
+      const nn = a.N === 1n && num.length ? num.join(' ') : `${a.N}${num.join(' ')}`;
+      const dd = (a.D === 1n ? '' : String(a.D)) + den.join(' ');
       const body = dd ? `\\frac{${nn}}{${dd}}` : nn;
       if (idx === 0) s += (neg ? '-' : '') + body;
       else s += (neg ? '-' : '+') + body;
