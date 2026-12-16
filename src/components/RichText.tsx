@@ -7,22 +7,43 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-/** Обычный текст: экранирование + **жирный**. */
-function plainHtml(s: string): string {
-  return escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n\n/g, '<br><br>');
-}
-
-/** Текст с формулами: $…$ — в строке, $$…$$ — отдельной строкой. */
+/**
+ * Текст с формулами: $…$ — в строке, $$…$$ — отдельной строкой.
+ * Разметка: **жирный** (может содержать формулы), `код`, пустая строка — новый абзац,
+ * строка «- …» — пункт списка, «1. …» — нумерованный пункт.
+ */
 export function renderRich(text: string): string {
+  let bold = false;
+  const plain = (s: string, beforeDisplay: boolean, afterDisplay: boolean): string => {
+    let t = s;
+    if (afterDisplay) t = t.replace(/^[ \t]*\n/, '');
+    if (beforeDisplay) t = t.replace(/\n[ \t]*$/, '');
+    const parts = escapeHtml(t).split('**');
+    let out = '';
+    parts.forEach((p, i) => {
+      if (i > 0) { out += bold ? '</strong>' : '<strong>'; bold = !bold; }
+      out += p
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\n\n+/g, '<span class="para"></span>')
+        .replace(/(^|\n)- /g, '$1• ')
+        .replace(/\n/g, '<br>');
+    });
+    return out;
+  };
   let html = '';
   let last = 0;
+  let prevDisplay = false;
   for (const m of text.matchAll(TEX_RE)) {
-    html += plainHtml(text.slice(last, m.index));
     const display = m[1] !== undefined;
-    html += katex.renderToString(display ? m[1] : m[2], { throwOnError: false, displayMode: display });
+    html += plain(text.slice(last, m.index), display, prevDisplay);
+    const tex = katex.renderToString(display ? m[1] : m[2], { throwOnError: false, displayMode: display });
+    html += tex;
     last = m.index! + m[0].length;
+    prevDisplay = display;
   }
-  return html + plainHtml(text.slice(last));
+  html += plain(text.slice(last), false, prevDisplay);
+  if (bold) html += '</strong>';
+  return html;
 }
 
 export function RichText({ text, className, block = false }: { text: string; className?: string; block?: boolean }) {

@@ -21,5 +21,5 @@ export default defineConfig({
   base: './',
   plugins: [katexWoff2Only(), react(), viteSingleFile()],
   build: { assetsInlineLimit: 100_000_000, chunkSizeWarningLimit: 8000 },
-  test: { include: ['tests/**/*.test.ts'], environment: 'node', testTimeout: 60000 },
+  test: { include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'], environment: 'node', testTimeout: 60000 },
 });

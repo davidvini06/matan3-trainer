@@ -311,3 +311,4 @@ kbd { font: 600 0.72rem ui-monospace, SFMono-Regular, Menlo, monospace; padding:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.para { display: block; height: 0.7em; }

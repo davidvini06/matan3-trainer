@@ -170,3 +170,16 @@ describe('КР №4', () => {
     expect(integrate((x) => (x < 1 ? (1 - x) ** 2 : 9), 0, 2, 64)).toBeCloseTo(28 / 3, 3);
   });
 });
+
+describe('график Фурье', () => {
+  it('частичная сумма по строке aₙ сходится к f (КР4) и к среднему в разрыве', async () => {
+    const { plotOf } = await import('../src/gen/E');
+    const p = plotOf(fourier('cos', q(2), KR4_PIECES));
+    const an = compile(p.an, ['n']);
+    if (!an.ok) throw new Error('an');
+    const S = (x: number, N: number) => { let s = p.a0 / 2; for (let n = 1; n <= N; n++) s += an.at([n]).re * Math.cos((Math.PI * n * x) / p.L); return s; };
+    expect(S(0.5, 3000)).toBeCloseTo(0.5, 2);
+    expect(S(1.5, 3000)).toBeCloseTo(3, 2);
+    expect(S(1, 3000)).toBeCloseTo(1.5, 2);
+  });
+});
