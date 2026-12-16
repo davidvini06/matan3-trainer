@@ -85,7 +85,7 @@ const D_TAYLOR: Generator = {
         exprField('$c_n$', ['n'], `cos(pi*n/2)/${bb}^(n+2)`, `\\frac{\\cos\\frac{\\pi n}{2}}{${bb}^{n+2}}`, N_POINTS.map(([n]) => [(n as number) - 1]), { prefix: 'c_n=', check: ([n]) => new C((n as number) % 2 ? 0 : (-1) ** ((n as number) / 2) / bb ** ((n as number) + 2)) }),
         numField('Радиус сходимости $R$', Ex.of(bb), bb, special),
       ],
-      hints: [`$\\frac{1}{z^2+${bb * bb}}=\\frac{1}{${bb * bb}}\\cdot\\frac{1}{1+z^2/${bb * bb}}=\\sum_{m\\ge0}\\frac{(-1)^m z^{2m}}{${bb}^{2m+2}}$.`, `Особые точки $\\pm${bb === 1 ? '' : bb}i$, расстояние до них ${bb}.`],
+      hints: [`$\\frac{1}{z^2+${bb * bb}}=\\frac{1}{${bb * bb}}\\cdot\\frac{1}{1+z^2/${bb * bb}}=\\sum_{m\\ge0}\\frac{(-1)^m z^{2m}}{${bb}^{2m+2}}$.`, `Особые точки $\\pm ${bb === 1 ? '' : bb}i$, расстояние до них ${bb}.`],
       steps: [`$c_{2m}=\\frac{(-1)^m}{${bb}^{2m+2}}$, $c_{2m+1}=0$, т.е. $c_n=\\frac{\\cos(\\pi n/2)}{${bb}^{n+2}}$.`, `$R=${bb}$.`],
     };
   },

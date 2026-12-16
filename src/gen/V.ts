@@ -199,8 +199,8 @@ const V_EQ: Generator = {
       check = (z) => z.cos().sub(av).abs();
       steps = [
         '$\\cos z=\\dfrac{e^{iz}+e^{-iz}}{2}=a$. Замена $w=e^{iz}$: $w^2-2aw+1=0$, $w=a\\pm\\sqrt{a^2-1}$.',
-        `$w=${a.tex()}\\pm${s.tex()}$ — ${av > 0 ? 'оба корня положительны' : 'оба корня отрицательны'}; $iz=\\operatorname{Ln}w$.`,
-        `$\\operatorname{Ln}w=\\pm${L.tex}+i(${av > 0 ? '0' : '\\pi'}+2\\pi k)$ (так как $(|a|+\\sqrt{a^2-1})(|a|-\\sqrt{a^2-1})=1$).`,
+        `$w=${a.tex()}\\pm ${s.tex()}$ — ${av > 0 ? 'оба корня положительны' : 'оба корня отрицательны'}; $iz=\\operatorname{Ln}w$.`,
+        `$\\operatorname{Ln}w=\\pm ${L.tex}+i(${av > 0 ? '0' : '\\pi'}+2\\pi k)$ (так как $(|a|+\\sqrt{a^2-1})(|a|-\\sqrt{a^2-1})=1$).`,
         `$z=-i\\operatorname{Ln}w=${tex.slice(2)}$.`,
       ];
     } else if (kind === 'sin') {
@@ -218,11 +218,11 @@ const V_EQ: Generator = {
       const base = av > 0 ? '' : 'i\\pi+';
       const bm = av > 0 ? '0' : 'i*pi';
       branches = [`${L.math}+${bm}+2*pi*i*k`, `-${L.math}+${bm}+2*pi*i*k`];
-      tex = `z=\\pm${L.tex}+${base}2\\pi ik,\\ k\\in\\mathbb Z`;
+      tex = `z=\\pm ${L.tex}+${base}2\\pi ik,\\ k\\in\\mathbb Z`;
       check = (z) => z.cosh().sub(av).abs();
       steps = [
         '$\\operatorname{ch}z=\\dfrac{e^z+e^{-z}}{2}=a$. Замена $w=e^z$: $w^2-2aw+1=0$, $w=a\\pm\\sqrt{a^2-1}$.',
-        `$z=\\operatorname{Ln}w=\\pm${L.tex}+i(${av > 0 ? '0' : '\\pi'}+2\\pi k)$.`,
+        `$z=\\operatorname{Ln}w=\\pm ${L.tex}+i(${av > 0 ? '0' : '\\pi'}+2\\pi k)$.`,
       ];
     } else {
       // sh z = a: e^z = a ± √(a²+1)
@@ -245,7 +245,7 @@ const V_EQ: Generator = {
       statement: `Решить уравнение $${fn} z=${a.tex()}$.`,
       fields: [multi('Все корни (через $k$; можно «±» и несколько серий через «;»)', branches, tex, check)],
       hints: [
-        `Выразите $${fn}z$ через экспоненты и сделайте замену $w=e^{${kind === 'ch' || kind === 'sh' ? '' : 'i'}z}$ — получится квадратное уравнение.`,
+        `Выразите $${fn} z$ через экспоненты и сделайте замену $w=e^{${kind === 'ch' || kind === 'sh' ? '' : 'i'}z}$ — получится квадратное уравнение.`,
         'Корни квадратного уравнения — числа $w$; затем $z$ находится через $\\operatorname{Ln}w$ — не забудьте $2\\pi k$.',
       ],
       steps,

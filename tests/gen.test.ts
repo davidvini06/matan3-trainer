@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { GENERATORS } from '../src/gen';
+import { GENERATORS, HIDDEN } from '../src/gen';
 import { makeProblem, stats } from '../src/gen/runner';
 import { checkAll, referenceInput } from '../src/lib/check';
 
 const SEEDS = Number(process.env.SEEDS ?? 40);
 
 describe('генераторы: самопроверка без расхождений', () => {
-  for (const g of GENERATORS) {
+  for (const g of [...GENERATORS, ...HIDDEN]) {
     it(g.id, () => {
       const before = stats.mismatches;
       const seen = new Set<string>();

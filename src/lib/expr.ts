@@ -81,7 +81,7 @@ export function normalizeExpr(raw: string): string {
     .replace(/[−–—]/g, '-').replace(/[·×∙⋅]/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi')
     .replace(/(\d),(\d)/g, '$1.$2')
     .replace(/√/g, 'sqrt').replace(/∛/g, 'cbrt')
-    .replace(/²/g, '^2').replace(/³/g, '^3').replace(/∞/g, 'inf')
+    .replace(/([a-z])²/g, '$1^(2)').replace(/([a-z])³/g, '$1^(3)').replace(/²/g, '^2').replace(/³/g, '^3').replace(/∞/g, 'inf')
     .replace(/х/g, 'x').replace(/у/g, 'y').replace(/е/g, 'e').replace(/с/g, 'c').replace(/о/g, 'o')
     .replace(/а/g, 'a').replace(/р/g, 'p').replace(/к/g, 'k').replace(/т/g, 't').replace(/п/g, 'n');
   for (const [re, to] of RU) s = s.replace(re, to);
@@ -130,14 +130,14 @@ export function compile(raw: string, vars: string[] = []): Compiled {
     return res;
   };
   let bad = '';
-  try {
-    node = node.transform((n) => {
+  const cb = (n: MathNode): MathNode => {
       if (n.type === 'FunctionNode') {
         const fn = n as unknown as { fn: MathNode & { name?: string }; args: MathNode[] };
         const name = fn.fn.name ?? '';
         if (FUNC_SET.has(name)) return n;
         const parts = splitName(name);
-        if (parts && fn.args.length === 1) return product(parts, fn.args[0]);
+        // после замены mathjs не обходит детей — обходим аргумент сами
+        if (parts && fn.args.length === 1) return product(parts, fn.args[0].transform(cb));
         bad = name;
         return n;
       }
@@ -149,7 +149,9 @@ export function compile(raw: string, vars: string[] = []): Compiled {
         bad = name;
       }
       return n;
-    });
+  };
+  try {
+    node = node.transform(cb);
   } catch {
     return { ok: false, error: 'не понял запись' };
   }
